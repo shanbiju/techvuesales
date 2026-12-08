@@ -1,11 +1,46 @@
-import { useState } from 'react';
-import { KeyRound, LogOut, Shield, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Download, KeyRound, LogOut, Shield, Smartphone, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ChangePasswordModal } from '@/components/ChangePasswordModal';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 export function ProfilePage() {
   const { profile, signOut } = useAuth();
   const [changePassOpen, setChangePassOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches,
+  );
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   if (!profile) return null;
 
@@ -13,7 +48,7 @@ export function ProfilePage() {
     <div className="max-w-2xl space-y-5">
       <div>
         <h1 className="text-xl font-bold text-[#040A2B]">My Profile</h1>
-        <p className="text-xs text-slate-500">Manage your account security and session</p>
+        <p className="text-xs text-slate-500">Manage your account security, mobile app installation, and session</p>
       </div>
 
       <div className="tv-card p-6 space-y-4">
@@ -59,6 +94,39 @@ export function ProfilePage() {
             <span>Sign Out</span>
           </button>
         </div>
+      </div>
+
+      {/* Mobile App (PWA) Install Card */}
+      <div className="tv-card p-5 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Smartphone className="w-5 h-5 text-[#009A3E]" />
+            <div>
+              <h3 className="text-sm font-bold text-[#040A2B]">Install Mobile Web App</h3>
+              <p className="text-xs text-slate-500">Use TechVue Sales full-screen on Android &amp; iPhone</p>
+            </div>
+          </div>
+          {installPrompt && !installed && (
+            <button
+              type="button"
+              onClick={() => void handleInstall()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tv-btn-emerald text-xs font-semibold cursor-pointer shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Install App</span>
+            </button>
+          )}
+        </div>
+        {installed ? (
+          <div className="text-xs text-emerald-700 font-medium">
+            TechVue Sales is running as an installed app.
+          </div>
+        ) : (
+          <div className="text-xs text-slate-600 space-y-1">
+            <div><strong>Android (Chrome):</strong> Tap <strong>Install App</strong> above or browser menu <strong>⋮ → Add to Home screen / Install app</strong>.</div>
+            <div><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> icon → <strong>Add to Home Screen</strong>.</div>
+          </div>
+        )}
       </div>
 
       <div className="tv-card p-4 text-xs text-slate-600 flex items-start gap-2.5">
