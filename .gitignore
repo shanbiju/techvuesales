@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# Logs & OS
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+coverage/
+playwright-report/
+test-results/
+
+# Backups (never commit private backups)
+backups/
+*.sql.gz
+*.dump
+*.enc
+supabase/.temp/
+

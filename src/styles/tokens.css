@@ -1,0 +1,37 @@
+/* TechVue Sales — Centralized Design Tokens
+ * Extracted directly from the official TechVue logo:
+ * - Midnight Navy (#040A2B) for authority, navigation, and typography
+ * - Cobalt Blue (#0047B3) for primary interactive actions
+ * - Emerald Green (#009A3E) & Forest Green (#0B5E28) for completion & growth
+ * - Lime Green (#84C318) for fresh highlights
+ */
+
+:root {
+  --tv-navy-950: #040a2b;
+  --tv-navy-900: #0a1442;
+  --tv-navy-800: #13215e;
+  --tv-cobalt-600: #0047b3;
+  --tv-cobalt-700: #00388f;
+  --tv-emerald-600: #009a3e;
+  --tv-emerald-700: #087a31;
+  --tv-forest-800: #0b5e28;
+  --tv-lime-500: #84c318;
+
+  --tv-surface-canvas: #f6f8fb;
+  --tv-surface-card: #ffffff;
+  --tv-surface-muted: #eef2f7;
+  --tv-border-subtle: #e2e8f0;
+  --tv-border-strong: #cbd5e1;
+
+  --tv-text-primary: #040a2b;
+  --tv-text-secondary: #475569;
+  --tv-text-muted: #64748b;
+
+  --tv-radius-sm: 0.5rem;
+  --tv-radius-md: 0.75rem;
+  --tv-radius-lg: 1rem;
+  --tv-radius-xl: 1.25rem;
+
+  --tv-shadow-card: 0 1px 3px rgba(4, 10, 43, 0.06), 0 1px 2px rgba(4, 10, 43, 0.04);
+  --tv-shadow-elevated: 0 10px 25px -5px rgba(4, 10, 43, 0.1), 0 4px 10px -4px rgba(4, 10, 43, 0.05);
+}
