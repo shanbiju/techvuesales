@@ -179,7 +179,7 @@ export function EmployeesPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+                  <input type="email" required autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="employee@techvue.in" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
@@ -202,7 +202,7 @@ export function EmployeesPage() {
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Temporary Password (min 8 chars) *</label>
-                  <input type="password" required minLength={8} value={tempPassword} onChange={(e) => setTempPassword(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+                  <input type="password" required minLength={8} autoComplete="new-password" value={tempPassword} onChange={(e) => setTempPassword(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">

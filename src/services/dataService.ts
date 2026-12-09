@@ -371,6 +371,24 @@ function uuid(): string {
   return crypto.randomUUID();
 }
 
+async function extractFunctionError(error: unknown, data: unknown): Promise<string> {
+  if (data && typeof data === 'object' && 'error' in data && typeof (data as { error?: unknown }).error === 'string') {
+    return (data as { error: string }).error;
+  }
+  if (error && typeof error === 'object' && 'context' in error) {
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const parsed = await ctx.json();
+        if (parsed && typeof parsed.error === 'string') return parsed.error;
+      } catch {
+        // ignore JSON parse failure
+      }
+    }
+  }
+  return error instanceof Error ? error.message : 'Request failed';
+}
+
 export const dataService = {
   // ---------------- AUTH (LOCAL PREVIEW ONLY) ----------------
   localAuthenticate(email: string, password: string): Profile | null {
@@ -427,8 +445,7 @@ export const dataService = {
   }): Promise<Profile> {
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase.functions.invoke('create-employee', { body: payload });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (error || data?.error) throw new Error(await extractFunctionError(error, data));
       return data.profile as Profile;
     }
     const db = loadLocalDb();
@@ -489,8 +506,7 @@ export const dataService = {
       const { data, error } = await supabase.functions.invoke('reset-employee-password', {
         body: { employee_id: employeeId, new_password: newPassword },
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (error || data?.error) throw new Error(await extractFunctionError(error, data));
       return;
     }
     const db = loadLocalDb();
@@ -505,8 +521,7 @@ export const dataService = {
       const { data, error } = await supabase.functions.invoke('manage-employee-status', {
         body: { employee_id: employeeId, is_active: isActive },
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (error || data?.error) throw new Error(await extractFunctionError(error, data));
       return;
     }
     const db = loadLocalDb();
